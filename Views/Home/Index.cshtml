@@ -1,4 +1,5 @@
-﻿@model RealEstateAgency.ViewModels.HomeViewModel
+﻿
+@model RealEstateAgency.ViewModels.HomeViewModel
 
 @using RealEstateAgency.Models.Enums
 
@@ -6,91 +7,76 @@
     ViewData["Title"] = "Главная";
 }
 
-<section class="hero-section">
-    <div class="container">
-        <div class="hero-content">
-            <div class="hero-label">
-                <span class="hero-label-line"></span>
-                АГЕНТСТВО НЕДВИЖИМОСТИ
-            </div>
+<div class="container py-4 py-md-5">
 
-            <h1>
-                Найдите место,<br />
-                которое станет <span>вашим домом</span>
+    <section class="home-intro mb-4">
+        <div>
+            <span class="text-uppercase text-muted small">
+                Агентство недвижимости
+            </span>
+
+            <h1 class="mt-2">
+                Добро пожаловать в ДомПрофи
             </h1>
 
-            <p class="hero-description">
-                Подберём недвижимость под ваши цели и бюджет.
-                Поможем найти подходящий объект и сопроводим на каждом этапе сделки.
+            <p class="text-muted mb-0">
+                Подбор, поиск и оформление недвижимости.
+                Выберите подходящий объект или оставьте заявку на подбор.
             </p>
-
-            <div class="hero-actions">
-                <a asp-controller="Properties"
-                   asp-action="Index"
-                   class="btn btn-light btn-lg">
-                    Смотреть недвижимость
-                    <span aria-hidden="true">→</span>
-                </a>
-
-                @if (User.Identity?.IsAuthenticated != true)
-                {
-                    <a asp-controller="Account"
-                       asp-action="Register"
-                       class="btn btn-outline-light btn-lg">
-                        Создать аккаунт
-                    </a>
-                }
-                else if (User.IsInRole(UserRoles.Client))
-                {
-                    <a asp-controller="Requests"
-                       asp-action="Create"
-                       class="btn btn-outline-light btn-lg">
-                        Оставить заявку
-                    </a>
-                }
-                else if (User.IsInRole(UserRoles.Realtor))
-                {
-                    <a asp-controller="Properties"
-                       asp-action="Create"
-                       class="btn btn-outline-light btn-lg">
-                        Добавить объект
-                    </a>
-                }
-                else if (User.IsInRole(UserRoles.Admin))
-                {
-                    <a asp-controller="Admin"
-                       asp-action="Properties"
-                       class="btn btn-outline-light btn-lg">
-                        Модерация объектов
-                    </a>
-                }
-            </div>
-
-            <div class="hero-note">
-                <span class="hero-note-dot"></span>
-                Работаем с покупкой, продажей и арендой недвижимости
-            </div>
         </div>
-    </div>
-</section>
 
-<section class="home-search-section">
-    <div class="container">
-        <div class="home-search-card">
-            <div class="home-search-heading">
-                <div>
-                    <span class="section-label">ПОИСК НЕДВИЖИМОСТИ</span>
-                    <h2>Что вы ищете?</h2>
-                </div>
+        <div class="home-actions mt-3">
+            <a asp-controller="Properties"
+               asp-action="Index"
+               class="btn btn-primary">
+                Перейти в каталог
+            </a>
 
-                <span class="home-search-icon" aria-hidden="true">⌕</span>
-            </div>
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="btn btn-outline-primary">
+                    Регистрация
+                </a>
+            }
+            else if (User.IsInRole(UserRoles.Client))
+            {
+                <a asp-controller="Requests"
+                   asp-action="Create"
+                   class="btn btn-outline-primary">
+                    Оставить заявку
+                </a>
+            }
+            else if (User.IsInRole(UserRoles.Realtor))
+            {
+                <a asp-controller="Properties"
+                   asp-action="Create"
+                   class="btn btn-outline-primary">
+                    Добавить объект
+                </a>
+            }
+            else if (User.IsInRole(UserRoles.Admin))
+            {
+                <a asp-controller="Admin"
+                   asp-action="Properties"
+                   class="btn btn-outline-primary">
+                    Модерация объектов
+                </a>
+            }
+        </div>
+    </section>
+
+    <section class="card mb-5">
+        <div class="card-body p-3 p-md-4">
+            <h2 class="h4 mb-3">Поиск недвижимости</h2>
 
             <form asp-controller="Properties"
                   asp-action="Index"
                   method="get">
 
                 <div class="row g-3 align-items-end">
+
                     <div class="col-md-6 col-lg-3">
                         <label for="homeDistrict" class="form-label">
                             Район
@@ -99,7 +85,7 @@
                         <input id="homeDistrict"
                                name="District"
                                type="text"
-                               class="form-control form-control-lg"
+                               class="form-control"
                                placeholder="Любой район" />
                     </div>
 
@@ -110,7 +96,7 @@
 
                         <select id="homeType"
                                 name="Type"
-                                class="form-select form-select-lg">
+                                class="form-select">
 
                             <option value="">Все типы</option>
 
@@ -133,7 +119,7 @@
                                type="number"
                                min="0"
                                step="1000"
-                               class="form-control form-control-lg"
+                               class="form-control"
                                placeholder="От" />
                     </div>
 
@@ -147,49 +133,43 @@
                                type="number"
                                min="0"
                                step="1000"
-                               class="form-control form-control-lg"
+                               class="form-control"
                                placeholder="До" />
                     </div>
 
                     <div class="col-lg-2">
                         <button type="submit"
-                                class="btn btn-primary btn-lg w-100">
-                            Найти объект
+                                class="btn btn-primary w-100">
+                            Найти
                         </button>
                     </div>
+
                 </div>
             </form>
         </div>
-    </div>
-</section>
+    </section>
 
-<section class="catalog-section" id="catalog">
-    <div class="container">
-        <div class="section-heading">
+    <section id="catalog">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
             <div>
-                <span class="section-label">АКТУАЛЬНЫЕ ПРЕДЛОЖЕНИЯ</span>
-                <h2>Последние объекты</h2>
-                <p>
-                    Недвижимость, опубликованная риелторами нашего агентства.
+                <h2 class="h3 mb-1">Последние объекты</h2>
+                <p class="text-muted mb-0">
+                    Недавно добавленные предложения недвижимости.
                 </p>
             </div>
 
             <a asp-controller="Properties"
-               asp-action="Index"
-               class="section-link">
+               asp-action="Index">
                 Весь каталог
-                <span aria-hidden="true">→</span>
             </a>
         </div>
 
         @if (Model.Properties.Count == 0)
         {
-            <div class="empty-properties">
-                <div class="empty-properties-icon">⌂</div>
+            <div class="alert alert-light border text-center py-4">
+                <h3 class="h5">Пока нет опубликованных объектов</h3>
 
-                <h3>Пока нет опубликованных объектов</h3>
-
-                <p>
+                <p class="text-muted mb-3">
                     Новые предложения появятся здесь после проверки администратором.
                 </p>
 
@@ -202,11 +182,13 @@
         }
         else
         {
-            <div class="row g-4">
+            <div class="row g-3">
+
                 @foreach (var property in Model.Properties)
                 {
                     <div class="col-md-6 col-lg-4">
-                        <article class="home-property-card">
+                        <article class="card home-property-card h-100">
+
                             <a asp-controller="Properties"
                                asp-action="Details"
                                asp-route-id="@property.Id"
@@ -220,154 +202,53 @@
                                 }
                                 else
                                 {
-                                    <div class="property-placeholder">
-                                        <span>⌂</span>
-                                        <small>Фотография отсутствует</small>
+                                    <div class="home-property-placeholder">
+                                        Фотография отсутствует
                                     </div>
                                 }
-
-                                <span class="property-status">
-                                    @property.Status.GetDisplayName()
-                                </span>
                             </a>
 
-                            <div class="home-property-body">
-                                <div class="home-property-price">
+                            <div class="card-body d-flex flex-column">
+
+                                <div class="home-property-price mb-2">
                                     @property.Price.ToString("N0") ₽
                                 </div>
 
-                                <h3>
-                                    <a asp-controller="Properties"
-                                       asp-action="Details"
-                                       asp-route-id="@property.Id">
-                                        @property.Type.GetDisplayName()
-                                    </a>
+                                <h3 class="h5">
+                                    @property.Type.GetDisplayName()
                                 </h3>
 
-                                <p class="home-property-address">
-                                    <span aria-hidden="true">⌖</span>
+                                <p class="mb-1">
                                     @property.Address
                                 </p>
 
-                                <p class="home-property-district">
+                                <p class="text-muted small mb-3">
                                     @property.District
                                 </p>
 
-                                <div class="home-property-features">
-                                    <span>@property.Area.ToString("N2") м²</span>
+                                <div class="small text-muted mb-3">
+                                    Площадь: @property.Area.ToString("N2") м²
 
                                     @if (property.RoomCount.HasValue)
                                     {
-                                        <span>@property.RoomCount комн.</span>
+                                        <span> · Комнат: @property.RoomCount</span>
                                     }
                                 </div>
 
                                 <a asp-controller="Properties"
                                    asp-action="Details"
                                    asp-route-id="@property.Id"
-                                   class="btn btn-outline-primary w-100 mt-3">
-                                    Подробнее об объекте
+                                   class="btn btn-outline-primary mt-auto">
+                                    Подробнее
                                 </a>
+
                             </div>
                         </article>
                     </div>
                 }
+
             </div>
         }
-    </div>
-</section>
+    </section>
 
-<section class="about-section">
-    <div class="container">
-        <div class="about-inner">
-            <div class="about-heading">
-                <span class="section-label">ДОМПРОФИ</span>
-
-                <h2>
-                    Помогаем найти<br />
-                    <span>своё место</span>
-                </h2>
-            </div>
-
-            <div class="about-content">
-                <p>
-                    Мы помогаем клиентам подобрать недвижимость,
-                    организуем работу с заявками и сопровождаем оформление
-                    договоров. Все предложения проходят проверку перед публикацией.
-                </p>
-
-                <div class="advantages">
-                    <div class="advantage-item">
-                        <span class="advantage-number">01</span>
-                        <div>
-                            <strong>Подбор недвижимости</strong>
-                            <p>Предложения с учётом пожеланий клиента.</p>
-                        </div>
-                    </div>
-
-                    <div class="advantage-item">
-                        <span class="advantage-number">02</span>
-                        <div>
-                            <strong>Проверка объектов</strong>
-                            <p>Модерация объявлений перед публикацией.</p>
-                        </div>
-                    </div>
-
-                    <div class="advantage-item">
-                        <span class="advantage-number">03</span>
-                        <div>
-                            <strong>Сопровождение сделки</strong>
-                            <p>Работа с заявками и оформление договоров.</p>
-                        </div>
-                    </div>
-                </div>
-
-                <a asp-controller="Properties"
-                   asp-action="Index"
-                   class="btn btn-primary mt-4">
-                    Перейти в каталог
-                </a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<section class="home-bottom-section">
-    <div class="container">
-        <div class="home-bottom-card">
-            <div>
-                <span class="section-label">ВАШ СЛЕДУЮЩИЙ ШАГ</span>
-                <h2>Начните поиск недвижимости</h2>
-                <p>
-                    Посмотрите актуальные предложения или оставьте заявку,
-                    чтобы риелтор помог с подбором.
-                </p>
-            </div>
-
-            <div class="home-bottom-actions">
-                <a asp-controller="Properties"
-                   asp-action="Index"
-                   class="btn btn-light">
-                    Каталог недвижимости
-                </a>
-
-                @if (User.IsInRole(UserRoles.Client))
-                {
-                    <a asp-controller="Requests"
-                       asp-action="Create"
-                       class="btn btn-outline-light">
-                        Оставить заявку
-                    </a>
-                }
-                else if (User.Identity?.IsAuthenticated != true)
-                {
-                    <a asp-controller="Account"
-                       asp-action="Register"
-                       class="btn btn-outline-light">
-                        Регистрация
-                    </a>
-                }
-            </div>
-        </div>
-    </div>
-</section>
+</div>
