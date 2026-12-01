@@ -14,6 +14,13 @@
         </div>
     }
 
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["Error"]
+        </div>
+    }
+
     @if (Model.Status == PropertyStatus.Rejected)
     {
         <div class="alert alert-danger">
@@ -95,7 +102,7 @@
             </p>
 
             <p>
-                <strong>Площадь:</strong> @Model.Area м²
+                <strong>Площадь:</strong> @Model.Area.ToString("N2") м²
             </p>
 
             @if (Model.RoomCount.HasValue)
@@ -124,6 +131,34 @@
                 <strong>Дата добавления:</strong>
                 @Model.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")
             </p>
+
+            @if (Model.Status == PropertyStatus.Available &&
+                 User.IsInRole(UserRoles.Client))
+            {
+                <div class="mt-4">
+                    <button type="button"
+                            class="btn btn-primary btn-lg w-100"
+                            data-bs-toggle="modal"
+                            data-bs-target="#quickRequestModal">
+                        Оставить заявку
+                    </button>
+
+                    <p class="text-muted small mt-2">
+                        Оставьте заявку на покупку этого объекта.
+                    </p>
+                </div>
+            }
+            else if (Model.Status == PropertyStatus.Available &&
+                     User.Identity?.IsAuthenticated != true)
+            {
+                <div class="mt-4">
+                    <a asp-controller="Account"
+                       asp-action="Login"
+                       class="btn btn-outline-primary btn-lg w-100">
+                        Войти, чтобы оставить заявку
+                    </a>
+                </div>
+            }
         </div>
     </div>
 
@@ -144,3 +179,85 @@
         }
     </div>
 </div>
+
+@if (Model.Status == PropertyStatus.Available &&
+     User.IsInRole(UserRoles.Client))
+{
+    <div class="modal fade"
+         id="quickRequestModal"
+         tabindex="-1"
+         aria-labelledby="quickRequestModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <form asp-controller="Requests"
+                      asp-action="CreateForProperty"
+                      method="post">
+
+                    <input type="hidden"
+                           name="propertyId"
+                           value="@Model.Id" />
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="quickRequestModalLabel">
+                            Заявка на покупку
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Закрыть">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            Вы собираетесь оставить заявку на объект:
+                        </p>
+
+                        <div class="p-3 bg-light rounded mb-3">
+                            <strong>@Model.Type.GetDisplayName()</strong>
+
+                            <div>@Model.Address</div>
+
+                            <div class="text-primary fw-bold mt-1">
+                                @Model.Price.ToString("N0") ₽
+                            </div>
+                        </div>
+
+                        <p class="text-muted small">
+                            Тип сделки: купля-продажа.
+                            Риелтор получит вашу заявку.
+                        </p>
+
+                        <label for="requestDescription" class="form-label">
+                            Комментарий (необязательно)
+                        </label>
+
+                        <textarea id="requestDescription"
+                                  name="description"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="3000"
+                                  placeholder="Например, укажите удобное время для связи"></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-bs-dismiss="modal">
+                            Отмена
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            Отправить заявку
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+}

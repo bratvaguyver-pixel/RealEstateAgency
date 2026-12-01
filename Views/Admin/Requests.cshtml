@@ -29,6 +29,7 @@
                         <th>Тип сделки</th>
                         <th>Тип недвижимости</th>
                         <th>Район</th>
+                        <th>Объект</th>
                         <th>Статус</th>
                         <th>Дата создания</th>
                     </tr>
@@ -44,6 +45,31 @@
                             <td>@request.DealType</td>
                             <td>@request.PropertyType</td>
                             <td>@request.PreferredDistrict</td>
+
+                            <td>
+                                @if (request.PropertyId.HasValue)
+                                {
+                                    <a asp-controller="Properties"
+                                       asp-action="Details"
+                                       asp-route-id="@request.PropertyId">
+                                        @(request.PropertyAddress ?? "Открыть объект")
+                                    </a>
+
+                                    @if (request.PropertyPrice.HasValue)
+                                    {
+                                        <div class="small text-muted">
+                                            @request.PropertyPrice.Value.ToString("N0") ₽
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">
+                                        Подбор по параметрам
+                                    </span>
+                                }
+                            </td>
+
                             <td>@request.Status</td>
 
                             <td>

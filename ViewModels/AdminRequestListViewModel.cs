@@ -22,4 +22,10 @@ public class AdminRequestItemViewModel
     public string Status { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; }
+
+    public int? PropertyId { get; set; }
+
+    public string? PropertyAddress { get; set; }
+
+    public decimal? PropertyPrice { get; set; }
 }

@@ -1,4 +1,3 @@
-
 using RealEstateAgency.Models.Enums;
 
 namespace RealEstateAgency.ViewModels;
@@ -37,4 +36,10 @@ public class RequestListItemViewModel
     public string? RealtorName { get; set; }
 
     public string? ClientName { get; set; }
+
+    public int? PropertyId { get; set; }
+
+    public string? PropertyAddress { get; set; }
+
+    public decimal? PropertyPrice { get; set; }
 }

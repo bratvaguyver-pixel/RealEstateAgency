@@ -45,7 +45,6 @@ public class AdminController : Controller
                 FullName = $"{user.FirstName} {user.LastName}",
                 Email = user.Email ?? string.Empty,
 
-                // Отображаем роли на русском языке.
                 Roles = roles.Count > 0
                     ? string.Join(", ", roles.Select(GetRoleDisplayName))
                     : "Не назначена",
@@ -235,6 +234,7 @@ public class AdminController : Controller
                 .ThenInclude(c => c.User)
             .Include(r => r.Realtor)
                 .ThenInclude(r => r!.User)
+            .Include(r => r.Property)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
 
@@ -263,7 +263,11 @@ public class AdminController : Controller
                         : r.PreferredDistrict,
 
                 Status = r.Status.GetDisplayName(),
-                CreatedAt = r.CreatedAt
+                CreatedAt = r.CreatedAt,
+
+                PropertyId = r.PropertyId,
+                PropertyAddress = r.Property?.Address,
+                PropertyPrice = r.Property?.Price
             }).ToList()
         };
 

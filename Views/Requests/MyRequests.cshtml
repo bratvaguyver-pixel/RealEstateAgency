@@ -1,4 +1,3 @@
-
 @model RealEstateAgency.ViewModels.RequestListViewModel
 
 @using RealEstateAgency.Models.Enums
@@ -54,7 +53,8 @@
                                 <div>
                                     <h5>Заявка №@request.Id</h5>
                                     <span class="text-muted">
-                                        Создана: @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
+                                        Создана:
+                                        @request.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")
                                     </span>
                                 </div>
 
@@ -108,6 +108,29 @@
                                     <p>@(request.RoomCount?.ToString() ?? "Не указано")</p>
                                 </div>
                             </div>
+
+                            @if (request.PropertyId.HasValue)
+                            {
+                                <div class="alert alert-light border mt-3">
+                                    <strong>Объект, на который оставлена заявка</strong>
+
+                                    <p class="mb-1 mt-2">
+                                        <a asp-controller="Properties"
+                                           asp-action="Details"
+                                           asp-route-id="@request.PropertyId">
+                                            @(request.PropertyAddress ?? "Открыть объект недвижимости")
+                                        </a>
+                                    </p>
+
+                                    @if (request.PropertyPrice.HasValue)
+                                    {
+                                        <span class="text-muted">
+                                            Цена объекта:
+                                            @request.PropertyPrice.Value.ToString("N0") ₽
+                                        </span>
+                                    }
+                                </div>
+                            }
 
                             @if (!string.IsNullOrWhiteSpace(request.Description))
                             {

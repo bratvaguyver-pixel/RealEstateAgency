@@ -13,6 +13,10 @@ public class Request
 
     public int? RealtorProfileId { get; set; }
 
+    // Объект, на который клиент оставил заявку.
+    // Для обычных заявок на подбор поле остаётся пустым.
+    public int? PropertyId { get; set; }
+
     [Required]
     public DealType DealType { get; set; }
 
@@ -48,6 +52,8 @@ public class Request
     public ClientProfile Client { get; set; } = null!;
 
     public RealtorProfile? Realtor { get; set; }
+
+    public Property? Property { get; set; }
 
     public ICollection<Selection> Selections { get; set; } = new List<Selection>();
 }

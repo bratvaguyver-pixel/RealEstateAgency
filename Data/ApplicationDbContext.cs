@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RealEstateAgency.Models;
@@ -28,21 +27,18 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     {
         base.OnModelCreating(builder);
 
-        // Связь пользователя с профилем клиента: один к одному.
         builder.Entity<ClientProfile>()
             .HasOne(profile => profile.User)
             .WithOne()
             .HasForeignKey<ClientProfile>(profile => profile.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Связь пользователя с профилем риелтора: один к одному.
         builder.Entity<RealtorProfile>()
             .HasOne(profile => profile.User)
             .WithOne()
             .HasForeignKey<RealtorProfile>(profile => profile.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Связь пользователя с профилем администратора: один к одному.
         builder.Entity<AdminProfile>()
             .HasOne(profile => profile.User)
             .WithOne()
@@ -71,11 +67,17 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
             .OnDelete(DeleteBehavior.Restrict);
 
         // Риелтор может быть назначен на несколько заявок.
-        // До назначения риелтора поле RealtorProfileId может быть пустым.
         builder.Entity<Request>()
             .HasOne(request => request.Realtor)
             .WithMany(realtor => realtor.Requests)
             .HasForeignKey(request => request.RealtorProfileId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Заявка может относиться к конкретному объекту.
+        builder.Entity<Request>()
+            .HasOne(request => request.Property)
+            .WithMany(property => property.Requests)
+            .HasForeignKey(request => request.PropertyId)
             .OnDelete(DeleteBehavior.SetNull);
 
         // Заявка может содержать несколько вариантов недвижимости.

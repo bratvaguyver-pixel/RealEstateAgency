@@ -106,6 +106,29 @@
                                 </div>
                             </div>
 
+                            @if (request.PropertyId.HasValue)
+                            {
+                                <div class="alert alert-light border mt-3">
+                                    <strong>Объект, по которому поступила заявка</strong>
+
+                                    <p class="mb-1 mt-2">
+                                        <a asp-controller="Properties"
+                                           asp-action="Details"
+                                           asp-route-id="@request.PropertyId">
+                                            @(request.PropertyAddress ?? "Открыть объект недвижимости")
+                                        </a>
+                                    </p>
+
+                                    @if (request.PropertyPrice.HasValue)
+                                    {
+                                        <span class="text-muted">
+                                            Цена объекта:
+                                            @request.PropertyPrice.Value.ToString("N0") ₽
+                                        </span>
+                                    }
+                                </div>
+                            }
+
                             @if (!string.IsNullOrWhiteSpace(request.Description))
                             {
                                 <div class="mb-3">

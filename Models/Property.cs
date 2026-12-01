@@ -48,5 +48,7 @@ public class Property
 
     public ICollection<Selection> Selections { get; set; } = new List<Selection>();
 
+    public ICollection<Request> Requests { get; set; } = new List<Request>();
+
     public Contract? Contract { get; set; }
 }

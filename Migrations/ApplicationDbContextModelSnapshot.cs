@@ -528,6 +528,9 @@ namespace RealEstateAgency.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
 
+                    b.Property<int?>("PropertyId")
+                        .HasColumnType("integer");
+
                     b.Property<int?>("PropertyType")
                         .HasColumnType("integer");
 
@@ -548,6 +551,8 @@ namespace RealEstateAgency.Migrations
                     b.HasIndex("ClientProfileId");
 
                     b.HasIndex("CreatedAt");
+
+                    b.HasIndex("PropertyId");
 
                     b.HasIndex("RealtorProfileId");
 
@@ -731,12 +736,19 @@ namespace RealEstateAgency.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("RealEstateAgency.Models.Property", "Property")
+                        .WithMany("Requests")
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("RealEstateAgency.Models.Profiles.RealtorProfile", "Realtor")
                         .WithMany("Requests")
                         .HasForeignKey("RealtorProfileId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Client");
+
+                    b.Navigation("Property");
 
                     b.Navigation("Realtor");
                 });
@@ -779,6 +791,8 @@ namespace RealEstateAgency.Migrations
                     b.Navigation("Contract");
 
                     b.Navigation("Photos");
+
+                    b.Navigation("Requests");
 
                     b.Navigation("Selections");
                 });

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using RealEstateAgency.Data;
 using RealEstateAgency.Models;
 using RealEstateAgency.Models.Enums;
+using RealEstateAgency.Models.Profiles;
 using RealEstateAgency.ViewModels;
 using RequestEntity = RealEstateAgency.Models.Request;
 
@@ -21,6 +22,7 @@ public class RequestsController : Controller
         _dbContext = dbContext;
     }
 
+    // Обычная заявка на подбор недвижимости.
     [Authorize(Roles = UserRoles.Client)]
     [HttpGet]
     public IActionResult Create()
@@ -49,18 +51,18 @@ public class RequestsController : Controller
                 "Выбран некорректный тип недвижимости.");
         }
 
-        if (model.MinPrice.HasValue &&
-            model.MaxPrice.HasValue &&
-            model.MinPrice > model.MaxPrice)
+        if (model.MinPrice > model.MaxPrice &&
+            model.MinPrice.HasValue &&
+            model.MaxPrice.HasValue)
         {
             ModelState.AddModelError(
                 nameof(model.MaxPrice),
                 "Максимальный бюджет не может быть меньше минимального.");
         }
 
-        if (model.MinArea.HasValue &&
-            model.MaxArea.HasValue &&
-            model.MinArea > model.MaxArea)
+        if (model.MinArea > model.MaxArea &&
+            model.MinArea.HasValue &&
+            model.MaxArea.HasValue)
         {
             ModelState.AddModelError(
                 nameof(model.MaxArea),
@@ -72,26 +74,14 @@ public class RequestsController : Controller
             return View(model);
         }
 
-        string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-
-        var client = await _dbContext.ClientProfiles
-            .FirstOrDefaultAsync(profile => profile.UserId == userId);
+        var client = await GetCurrentClientAsync();
 
         if (client == null)
         {
             return Forbid();
         }
 
-        // Назначаем активного риелтора с наименьшим количеством
-        // новых заявок и заявок, находящихся в работе.
-        var realtor = await _dbContext.RealtorProfiles
-            .Where(profile => profile.Status == RealtorStatus.Active)
-            .OrderBy(profile => _dbContext.Requests.Count(request =>
-                request.RealtorProfileId == profile.Id &&
-                (request.Status == RequestStatus.New ||
-                 request.Status == RequestStatus.InProgress)))
-            .ThenBy(profile => profile.Id)
-            .FirstOrDefaultAsync();
+        var realtor = await GetLeastBusyActiveRealtorAsync();
 
         var request = new RequestEntity
         {
@@ -111,7 +101,6 @@ public class RequestsController : Controller
         };
 
         _dbContext.Requests.Add(request);
-
         await _dbContext.SaveChangesAsync();
 
         TempData["SuccessMessage"] = realtor == null
@@ -121,14 +110,83 @@ public class RequestsController : Controller
         return RedirectToAction(nameof(MyRequests));
     }
 
+    // Быстрая заявка на покупку конкретного объекта.
+    [Authorize(Roles = UserRoles.Client)]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateForProperty(
+        int propertyId,
+        string? description)
+    {
+        if (description?.Length > 3000)
+        {
+            TempData["Error"] =
+                "Комментарий не должен превышать 3000 символов.";
+
+            return RedirectToAction(
+                "Details",
+                "Properties",
+                new { id = propertyId });
+        }
+
+        var property = await _dbContext.Properties
+            .Include(item => item.Realtor)
+            .FirstOrDefaultAsync(item =>
+                item.Id == propertyId &&
+                item.Status == PropertyStatus.Available);
+
+        if (property == null)
+        {
+            TempData["Error"] =
+                "Объект больше недоступен для оформления заявки.";
+
+            return RedirectToAction("Index", "Properties");
+        }
+
+        var client = await GetCurrentClientAsync();
+
+        if (client == null)
+        {
+            return Forbid();
+        }
+
+        // Сначала назначаем риелтора объекта.
+        // Если он неактивен, выбираем наименее загруженного.
+        var realtor = property.Realtor.Status == RealtorStatus.Active
+            ? property.Realtor
+            : await GetLeastBusyActiveRealtorAsync();
+
+        var request = new RequestEntity
+        {
+            ClientProfileId = client.Id,
+            RealtorProfileId = realtor?.Id,
+            PropertyId = property.Id,
+            DealType = DealType.PurchaseSale,
+            PropertyType = property.Type,
+            PreferredDistrict = property.District,
+            Description = string.IsNullOrWhiteSpace(description)
+                ? null
+                : description.Trim(),
+            Status = RequestStatus.New,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _dbContext.Requests.Add(request);
+        await _dbContext.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = realtor == null
+            ? "Заявка на покупку создана. Она ожидает назначения риелтора."
+            : "Ваша заявка на покупку успешно отправлена.";
+
+        return RedirectToAction(nameof(MyRequests));
+    }
+
+    // Заявки текущего клиента.
     [Authorize(Roles = UserRoles.Client)]
     [HttpGet]
     public async Task<IActionResult> MyRequests()
     {
-        string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
-
-        var client = await _dbContext.ClientProfiles
-            .FirstOrDefaultAsync(profile => profile.UserId == userId);
+        var client = await GetCurrentClientAsync();
 
         if (client == null)
         {
@@ -153,10 +211,19 @@ public class RequestsController : Controller
                 Description = request.Description,
                 Status = request.Status,
                 CreatedAt = request.CreatedAt,
+
                 RealtorName = request.Realtor == null
                     ? null
                     : request.Realtor.User.FirstName + " " +
-                      request.Realtor.User.LastName
+                      request.Realtor.User.LastName,
+
+                PropertyId = request.PropertyId,
+                PropertyAddress = request.Property == null
+                    ? null
+                    : request.Property.Address,
+                PropertyPrice = request.Property == null
+                    ? null
+                    : request.Property.Price
             })
             .ToListAsync();
 
@@ -166,6 +233,7 @@ public class RequestsController : Controller
         });
     }
 
+    // Заявки текущего риелтора.
     [Authorize(Roles = UserRoles.Realtor)]
     [HttpGet]
     public async Task<IActionResult> Assigned()
@@ -198,8 +266,17 @@ public class RequestsController : Controller
                 Description = request.Description,
                 Status = request.Status,
                 CreatedAt = request.CreatedAt,
+
                 ClientName = request.Client.User.FirstName + " " +
-                             request.Client.User.LastName
+                             request.Client.User.LastName,
+
+                PropertyId = request.PropertyId,
+                PropertyAddress = request.Property == null
+                    ? null
+                    : request.Property.Address,
+                PropertyPrice = request.Property == null
+                    ? null
+                    : request.Property.Price
             })
             .ToListAsync();
 
@@ -209,6 +286,7 @@ public class RequestsController : Controller
         });
     }
 
+    // Изменение статуса заявки.
     [Authorize(Roles = UserRoles.Realtor)]
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -231,7 +309,6 @@ public class RequestsController : Controller
             return Forbid();
         }
 
-        // Риелтор может изменить только свою заявку.
         var request = await _dbContext.Requests
             .FirstOrDefaultAsync(item =>
                 item.Id == id &&
@@ -247,8 +324,31 @@ public class RequestsController : Controller
 
         await _dbContext.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Статус заявки успешно обновлён.";
+        TempData["SuccessMessage"] =
+            "Статус заявки успешно обновлён.";
 
         return RedirectToAction(nameof(Assigned));
+    }
+
+    // Получение профиля текущего клиента.
+    private Task<ClientProfile?> GetCurrentClientAsync()
+    {
+        string userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        return _dbContext.ClientProfiles
+            .FirstOrDefaultAsync(profile => profile.UserId == userId);
+    }
+
+    // Выбор активного риелтора с наименьшим количеством открытых заявок.
+    private Task<RealtorProfile?> GetLeastBusyActiveRealtorAsync()
+    {
+        return _dbContext.RealtorProfiles
+            .Where(profile => profile.Status == RealtorStatus.Active)
+            .OrderBy(profile => _dbContext.Requests.Count(request =>
+                request.RealtorProfileId == profile.Id &&
+                (request.Status == RequestStatus.New ||
+                 request.Status == RequestStatus.InProgress)))
+            .ThenBy(profile => profile.Id)
+            .FirstOrDefaultAsync();
     }
 }
