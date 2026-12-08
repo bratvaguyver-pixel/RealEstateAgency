@@ -131,6 +131,7 @@ public class RequestsController : Controller
 
         var property = await _dbContext.Properties
             .Include(item => item.Realtor)
+            .ThenInclude(realtor => realtor.User)
             .FirstOrDefaultAsync(item =>
                 item.Id == propertyId &&
                 item.Status == PropertyStatus.Available);
@@ -150,9 +151,10 @@ public class RequestsController : Controller
             return Forbid();
         }
 
-        // Сначала назначаем риелтора объекта.
-        // Если он неактивен, выбираем наименее загруженного.
-        var realtor = property.Realtor.Status == RealtorStatus.Active
+        // Сначала назначаем активного риелтора объекта.
+        // Если его аккаунт заблокирован, выбираем другого активного риелтора.
+        var realtor = property.Realtor.Status == RealtorStatus.Active &&
+                      property.Realtor.User.IsActive
             ? property.Realtor
             : await GetLeastBusyActiveRealtorAsync();
 
@@ -211,12 +213,10 @@ public class RequestsController : Controller
                 Description = request.Description,
                 Status = request.Status,
                 CreatedAt = request.CreatedAt,
-
                 RealtorName = request.Realtor == null
                     ? null
                     : request.Realtor.User.FirstName + " " +
                       request.Realtor.User.LastName,
-
                 PropertyId = request.PropertyId,
                 PropertyAddress = request.Property == null
                     ? null
@@ -266,10 +266,8 @@ public class RequestsController : Controller
                 Description = request.Description,
                 Status = request.Status,
                 CreatedAt = request.CreatedAt,
-
                 ClientName = request.Client.User.FirstName + " " +
                              request.Client.User.LastName,
-
                 PropertyId = request.PropertyId,
                 PropertyAddress = request.Property == null
                     ? null
@@ -343,7 +341,9 @@ public class RequestsController : Controller
     private Task<RealtorProfile?> GetLeastBusyActiveRealtorAsync()
     {
         return _dbContext.RealtorProfiles
-            .Where(profile => profile.Status == RealtorStatus.Active)
+            .Where(profile =>
+                profile.Status == RealtorStatus.Active &&
+                profile.User.IsActive)
             .OrderBy(profile => _dbContext.Requests.Count(request =>
                 request.RealtorProfileId == profile.Id &&
                 (request.Status == RequestStatus.New ||
